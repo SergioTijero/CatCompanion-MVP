@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+if command -v flutter >/dev/null 2>&1; then
+  flutter_executable=$(command -v flutter)
+elif [ -n "${FLUTTER_ROOT:-}" ] && [ -x "$FLUTTER_ROOT/bin/flutter" ]; then
+  flutter_executable="$FLUTTER_ROOT/bin/flutter"
+elif [ -x "$HOME/.local/share/flutter/bin/flutter" ]; then
+  flutter_executable="$HOME/.local/share/flutter/bin/flutter"
+else
+  echo 'Instala Flutter 3.47.8 y añade flutter al PATH, o define FLUTTER_ROOT.' >&2
+  exit 1
+fi
+if [ -z "${DEVELOPER_DIR:-}" ] && [ -d /Applications/Xcode.app/Contents/Developer ]; then
+  export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+fi
+if [ "${1:-}" = dart ]; then
+  shift
+  exec "$(dirname "$flutter_executable")/dart" "$@"
+fi
+exec "$flutter_executable" "$@"
